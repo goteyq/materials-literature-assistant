@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project One-Pager | Materials Literature Assistant</title>
+    <style>
+      :root {
+        --bg: #edf2f7;
+        --paper: #ffffff;
+        --ink: #17212b;
+        --muted: #5f6c7b;
+        --line: #d8e0eb;
+        --blue: #0f62fe;
+        --blue-soft: #eaf2ff;
+        --green: #12724a;
+        --green-soft: #eaf7ef;
+        --amber: #9b6200;
+        --amber-soft: #fff4df;
+        --purple: #5b52d6;
+        --purple-soft: #f1efff;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+      }
+
+      body { padding: 18px; }
+
+      .sheet {
+        width: 210mm;
+        min-height: 297mm;
+        margin: 0 auto;
+        background: var(--paper);
+        border: 1px solid #cfd8e4;
+        box-shadow: 0 18px 50px rgba(23, 33, 43, 0.12);
+        padding: 12mm;
+        display: grid;
+        grid-template-rows: auto auto auto auto 1fr;
+        gap: 6mm;
+      }
+
+      .topbar {
+        display: grid;
+        grid-template-columns: 1.3fr 0.7fr;
+        gap: 8mm;
+        align-items: end;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 0 9px;
+        border-radius: 999px;
+        background: var(--blue-soft);
+        color: var(--blue);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+      }
+
+      h1 {
+        margin: 8px 0 8px;
+        font-size: 27px;
+        line-height: 1.08;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+        max-width: 64ch;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .summary-box, .panel, .node, .flow-box, .cap-box {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .summary-box {
+        padding: 10px;
+        background: #fbfdff;
+      }
+
+      .summary-box strong {
+        display: block;
+        font-size: 18px;
+        margin-bottom: 3px;
+      }
+
+      .summary-box span {
+        color: var(--muted);
+        font-size: 10.5px;
+        line-height: 1.4;
+      }
+
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 10px;
+      }
+
+      .section-head h2 {
+        margin: 0;
+        font-size: 16px;
+      }
+
+      .section-head p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .arch {
+        padding: 12px;
+      }
+
+      .arch-grid {
+        display: grid;
+        grid-template-columns: 1fr 28px 1.25fr 28px 0.95fr;
+        gap: 0;
+        align-items: stretch;
+        margin-top: 10px;
+      }
+
+      .col {
+        display: grid;
+        gap: 8px;
+      }
+
+      .col-title {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-bottom: 2px;
+      }
+
+      .node {
+        padding: 10px 11px;
+      }
+
+      .node.blue { background: var(--blue-soft); border-color: #cfe0ff; }
+      .node.green { background: var(--green-soft); border-color: #cfe5d8; }
+      .node.amber { background: var(--amber-soft); border-color: #f1dbaf; }
+      .node.purple { background: var(--purple-soft); border-color: #ddd9ff; }
+
+      .node h3 {
+        margin: 0 0 5px;
+        font-size: 12px;
+      }
+
+      .node p {
+        margin: 0;
+        color: #344556;
+        font-size: 10.5px;
+        line-height: 1.45;
+      }
+
+      .arrow-col {
+        display: grid;
+        place-items: center;
+        color: #8ea3c1;
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .flow {
+        padding: 12px;
+      }
+
+      .flow-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .flow-box {
+        padding: 10px;
+        min-height: 116px;
+        position: relative;
+      }
+
+      .flow-box::after {
+        content: "→";
+        position: absolute;
+        right: -12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #93a7c4;
+        font-size: 21px;
+        font-weight: 700;
+      }
+
+      .flow-box:last-child::after { display: none; }
+
+      .step-no {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: var(--blue);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        margin-bottom: 7px;
+      }
+
+      .flow-box h3 {
+        margin: 0 0 5px;
+        font-size: 12px;
+      }
+
+      .flow-box p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 10.5px;
+        line-height: 1.45;
+      }
+
+      .bottom {
+        display: grid;
+        grid-template-columns: 1fr 1fr 0.78fr;
+        gap: 8px;
+      }
+
+      .panel {
+        padding: 12px;
+      }
+
+      .cap-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .cap-box {
+        padding: 9px;
+        background: #fff;
+      }
+
+      .cap-box h3 {
+        margin: 0 0 4px;
+        font-size: 11.5px;
+      }
+
+      .cap-box p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 10.2px;
+        line-height: 1.45;
+      }
+
+      .mini-stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 26px;
+        padding: 0 9px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: #fff;
+        font-size: 10.5px;
+        font-weight: 600;
+      }
+
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        padding-top: 5px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .limit-list {
+        margin: 10px 0 0;
+        padding-left: 16px;
+      }
+
+      .limit-list li {
+        color: var(--muted);
+        font-size: 10.4px;
+        line-height: 1.5;
+        margin: 5px 0;
+      }
+
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
+      @media print {
+        body {
+          background: #fff;
+          padding: 0;
+        }
+
+        .sheet {
+          width: auto;
+          min-height: auto;
+          margin: 0;
+          border: none;
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="sheet">
+      <section class="topbar">
+        <div>
+          <div class="eyebrow">Project One-Pager</div>
+          <h1>Materials Literature Assistant</h1>
+          <p class="subtitle">
+            A local-first AI workflow for materials literature discovery, PDF evidence structuring,
+            retrieval-augmented question answering, and chemistry-aware LDH intercalation recommendation.
+          </p>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-box">
+            <strong>1</strong>
+            <span>single user-facing chat workspace</span>
+          </div>
+          <div class="summary-box">
+            <strong>4</strong>
+            <span>modular backend workflow layers</span>
+          </div>
+          <div class="summary-box">
+            <strong>Local</strong>
+            <span>LLM, RAG, and chemistry pipeline</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel arch">
+        <div class="section-head">
+          <h2>1. System Architecture Breakdown</h2>
+          <p>User surface, orchestration layer, workflow modules, and data/model dependencies.</p>
+        </div>
+        <div class="arch-grid">
+          <div class="col">
+            <div class="col-title">User Surface</div>
+            <div class="node blue">
+              <h3>FastAPI Web App</h3>
+              <p>Single chat UI with literature search, evidence Q&amp;A, and recommendation entry points.</p>
+            </div>
+            <div class="node blue">
+              <h3>CLI Entry</h3>
+              <p>Parallel command-line path for scripted testing and direct workflow execution.</p>
+            </div>
+          </div>
+
+          <div class="arrow-col">→</div>
+
+          <div class="col">
+            <div class="col-title">Orchestration + Workflow Core</div>
+            <div class="node green">
+              <h3>Message Router</h3>
+              <p>Classifies the request and dispatches to literature search, RAG answering, or recommendation logic.</p>
+            </div>
+            <div class="node green">
+              <h3>Layer 1: Literature Screening</h3>
+              <p>Request parsing, query planning, OpenAlex/Crossref retrieval, filtering, ranking, archive creation.</p>
+            </div>
+            <div class="node green">
+              <h3>Layer 2: Evidence Structuring</h3>
+              <p>PDF matching, parsing, section preservation, chunking, structured extraction.</p>
+            </div>
+            <div class="node green">
+              <h3>Layer 3: LLM + RAG Q&amp;A</h3>
+              <p>Query parsing, lexical retrieval, embedding retrieval, answer generation.</p>
+            </div>
+            <div class="node green">
+              <h3>Layer 4: Chemistry Recommendation</h3>
+              <p>Host/guest normalization, descriptor logic, precedent retrieval, feasibility and route ranking.</p>
+            </div>
+          </div>
+
+          <div class="arrow-col">→</div>
+
+          <div class="col">
+            <div class="col-title">Models + Data Assets</div>
+            <div class="node purple">
+              <h3>Local / Routed Models</h3>
+              <p>Ollama-compatible generation models plus embedding model for retrieval.</p>
+            </div>
+            <div class="node amber">
+              <h3>Working Data</h3>
+              <p>Stage 1 archive, local PDFs, parsed sections, evidence chunks, embedding index, precedent records.</p>
+            </div>
+            <div class="node amber">
+              <h3>Structured Outputs</h3>
+              <p>Downloadable screening files, reports, JSON/CSV artifacts, and recommendation results.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel flow">
+        <div class="section-head">
+          <h2>2. Functional Execution Flow</h2>
+          <p>How one user request moves through the project from raw input to final answer or recommendation.</p>
+        </div>
+        <div class="flow-grid">
+          <div class="flow-box">
+            <div class="step-no">1</div>
+            <h3>User Request</h3>
+            <p>Natural-language prompt enters from the web UI or CLI.</p>
+          </div>
+          <div class="flow-box">
+            <div class="step-no">2</div>
+            <h3>Intent Routing</h3>
+            <p>System decides whether the request is search, evidence Q&amp;A, or chemistry recommendation.</p>
+          </div>
+          <div class="flow-box">
+            <div class="step-no">3</div>
+            <h3>Data Preparation</h3>
+            <p>Relevant literature records, chunks, embeddings, or descriptor-ready records are loaded.</p>
+          </div>
+          <div class="flow-box">
+            <div class="step-no">4</div>
+            <h3>Reasoning Layer</h3>
+            <p>LLM prompting, retrieval ranking, or precedent scoring produces the decision backbone.</p>
+          </div>
+          <div class="flow-box">
+            <div class="step-no">5</div>
+            <h3>User Output</h3>
+            <p>Assistant returns answer text, archive preview, downloadable artifacts, or route recommendation.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="bottom">
+        <div class="panel">
+          <div class="section-head">
+            <h2>3. What The Project Demonstrates</h2>
+            <p>Condensed view of the engineering and domain capabilities expressed by the implementation.</p>
+          </div>
+          <div class="cap-grid">
+            <div class="cap-box">
+              <h3>Applied LLM / RAG Design</h3>
+              <p>Prompt routing, evidence retrieval, embeddings, and grounded answer generation in one pipeline.</p>
+            </div>
+            <div class="cap-box">
+              <h3>Materials Data Handling</h3>
+              <p>Scholarly metadata, local PDFs, chunked evidence, and structured experimental records.</p>
+            </div>
+            <div class="cap-box">
+              <h3>Scientist-Facing Product Thinking</h3>
+              <p>Simple chat surface for complex backend work, with outputs shaped for direct use.</p>
+            </div>
+            <div class="cap-box">
+              <h3>Chemistry-Aware Extension</h3>
+              <p>Guest and host normalization, descriptor logic, precedent retrieval, and route suggestion.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <h2>4. Technical Footprint</h2>
+            <p>Core implementation choices visible in the repository.</p>
+          </div>
+          <div class="mini-stack">
+            <span class="chip">Python</span>
+            <span class="chip">FastAPI</span>
+            <span class="chip">Requests</span>
+            <span class="chip">FAISS</span>
+            <span class="chip">Embeddings</span>
+            <span class="chip">PyMuPDF</span>
+            <span class="chip">RapidFuzz</span>
+            <span class="chip">scikit-learn</span>
+            <span class="chip">RDKit-ready</span>
+            <span class="chip">JSON / CSV artifacts</span>
+            <span class="chip">Local web UI</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <h2>5. Current Limits</h2>
+            <p>Known boundaries of the current demo scope.</p>
+          </div>
+          <ul class="limit-list">
+            <li>Optimized for local demonstration rather than production deployment.</li>
+            <li>Prediction quality is constrained by a small precedent dataset.</li>
+            <li>PDF ingestion still depends on manually collected local papers.</li>
+            <li>Scope is intentionally focused on LDH literature and intercalation workflows.</li>
+          </ul>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Focused local demo for materials research workflows</span>
+        <span>Materials Literature Assistant</span>
+      </footer>
+    </main>
+  </body>
+</html>

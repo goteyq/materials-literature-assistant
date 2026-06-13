@@ -1,0 +1,12 @@
+fastapi>=0.110
+uvicorn>=0.30
+pydantic>=2.7
+requests>=2.31
+numpy>=1.26
+faiss-cpu>=1.8
+scikit-learn>=1.5
+PyMuPDF>=1.24
+rapidfuzz>=3.9
+
+# Optional but recommended for Stage 4 chemistry descriptors:
+# rdkit

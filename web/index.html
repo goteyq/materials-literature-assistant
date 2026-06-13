@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Materials Literature Assistant</title>
+    <link rel="stylesheet" href="/static/styles.css?v=20260613c" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">MR</div>
+          <div class="brand-copy">
+            <h1>Materials Literature Assistant</h1>
+            <p>Search literature, review archived papers, and ask chemistry questions in one place.</p>
+          </div>
+        </div>
+        <div class="status-strip" id="status-strip">
+          <span class="status-pill status-loading">Checking assistant status...</span>
+        </div>
+      </header>
+
+      <main class="main-layout">
+        <aside class="workflow-sidebar" aria-label="Quick actions">
+          <div class="sidebar-card">
+            <h2>Quick Actions</h2>
+            <p>Keep these entry points available while you chat.</p>
+            <div class="sidebar-actions">
+              <button class="prompt-chip prompt-chip-sidebar" data-prompt="Search 100 papers on LDH intercalation with organic guests, focus on ZnAl-LDH and MgAl-LDH, and archive the most relevant 20 papers.">
+                Search literature
+              </button>
+              <button class="prompt-chip prompt-chip-sidebar" data-prompt="What characterization methods are commonly used to confirm successful intercalation in ZnAl-LDH systems?">
+                Ask about evidence
+              </button>
+              <button class="prompt-chip prompt-chip-sidebar" data-prompt="Would cefadroxil likely intercalate into ZnAl-LDH, and which route should I try first?">
+                Ask for a recommendation
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <section class="conversation" aria-label="Conversation">
+          <div class="conversation-scroll" id="conversation-scroll">
+            <div class="empty-state" id="empty-state">
+              <h2>One workspace for literature search and materials Q&amp;A</h2>
+              <p>
+                Use natural language to screen papers, download the archived results, and ask
+                literature-grounded or chemistry-aware questions.
+              </p>
+            </div>
+            <div class="messages" id="messages"></div>
+          </div>
+
+          <div class="composer-bar">
+            <form id="chat-form" class="composer-form">
+              <label class="sr-only" for="chat-input">Message</label>
+              <textarea
+                id="chat-input"
+                name="message"
+                rows="1"
+                placeholder="Ask to search papers or ask a chemistry/materials question..."
+              ></textarea>
+              <button id="send-button" type="submit">Run</button>
+            </form>
+            <div class="composer-meta">
+              <span id="run-state">Ready</span>
+              <span id="elapsed-time"></span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="message-template">
+      <article class="message-row">
+        <div class="message-bubble">
+          <div class="message-role"></div>
+          <div class="message-text"></div>
+          <details class="message-details">
+            <summary>References</summary>
+            <div class="details-block">
+              <h3>Downloads</h3>
+              <ul class="artifact-list"></ul>
+            </div>
+          </details>
+        </div>
+      </article>
+    </template>
+
+    <script src="/static/app.js?v=20260613c"></script>
+  </body>
+</html>

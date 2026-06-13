@@ -1,0 +1,26 @@
+# Python cache
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+.venv_rdkit/
+venv/
+
+# Local data and generated artifacts
+PDF/**
+!PDF/
+!PDF/.gitkeep
+outputs/**
+!outputs/
+!outputs/.gitkeep
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local logs
+*.log

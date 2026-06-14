@@ -71,6 +71,7 @@ from src.stage_4_dataset_exporter import (
     write_csv as write_stage4_csv,
     write_jsonl as write_stage4_jsonl,
 )
+from src.stage_4_chemistry_gate import evaluate_stage4_chemistry_gate
 from src.stage_4_feasibility_model import build_result as build_stage4_feasibility_result
 from src.stage_4_guest_featurizer import featurize_record as featurize_stage4_guest_record
 from src.stage_4_guest_resolver import resolve_record as resolve_stage4_guest_record
@@ -213,6 +214,50 @@ def infer_mode(message: str, explicit_mode: str = "auto") -> str:
         return "stage1"
 
     return "chat"
+
+
+SIMPLE_COMMON_SENSE_GUEST_TERMS = {
+    "h2o",
+    "water",
+    "ethanol",
+    "ethnol",
+    "ethyl alcohol",
+    "methanol",
+    "propanol",
+    "isopropanol",
+    "acetone",
+    "acetonitrile",
+}
+
+
+STAGE4_EXPLICIT_INTENT_TERMS = {
+    "which route",
+    "route should",
+    "try first",
+    "recommend",
+    "recommendation",
+    "predict",
+    "prediction",
+    "feasibility",
+    "likely",
+    "score",
+    "synthesis route",
+    "experimental route",
+    "condition",
+    "conditions",
+    "recipe",
+}
+
+
+def should_force_stage3_common_sense(message: str) -> bool:
+    normalized = normalize_text(message)
+    if not normalized:
+        return False
+    if not any(term in normalized for term in SIMPLE_COMMON_SENSE_GUEST_TERMS):
+        return False
+    if any(term in normalized for term in STAGE4_EXPLICIT_INTENT_TERMS):
+        return False
+    return bool(any(term in normalized for term in ("ldh", "intercalat", "interlayer", "gallery")))
 
 
 def route_chat_mode_with_llm(message: str) -> Dict[str, Any]:
@@ -1163,6 +1208,59 @@ def run_stage4_workflow(
 
     query_record = build_stage4_query_record(user_query)
     identifier_notice = build_stage4_identifier_notice(query_record, identifier_policy=identifier_policy)
+    chemistry_gate = evaluate_stage4_chemistry_gate(query_record)
+    if not chemistry_gate.get("allow_prediction", True):
+        identity_block = build_stage4_identity_block(query_record)
+        final_text = f"{identity_block}{clean_text(chemistry_gate.get('recommendation_text', ''))}".strip()
+        if identifier_notice:
+            final_text = f"{final_text}\n\n{identifier_notice}".strip()
+
+        gate_result = {
+            "query": {
+                "record_id": clean_text(query_record.get("record_id", "")),
+                "host_composition_normalized": clean_text(query_record.get("host_composition_normalized", "")),
+                "guest_label_raw": clean_text(query_record.get("guest_label_raw", "")),
+                "guest_name_normalized": clean_text(query_record.get("guest_name_normalized", "")),
+                "guest_formula": clean_text(query_record.get("guest_formula", "")),
+                "guest_smiles": clean_text(query_record.get("guest_smiles", "")),
+            },
+            "recommendation_text": final_text,
+            "recommendation_status": "chemistry_gate_blocked",
+            "chemistry_gate": chemistry_gate,
+            "feasibility_label": "unlikely",
+            "feasibility_score": 0.05,
+            "feasibility_confidence": 0.9,
+            "route_top_choice": "",
+            "route_rankings": [],
+            "similar_case_count": 0,
+        }
+        output_path = project_root / "outputs/stage_4/stage_4_recommendation_result.json"
+        output_path.write_text(json.dumps(gate_result, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        return WorkflowResult(
+            mode="stage4",
+            status="success",
+            response_text=final_text,
+            artifacts={"recommendation_result_json": str(output_path)},
+            diagnostics={
+                "parsed_query_record": {
+                    "host_label_raw": query_record.get("host_label_raw", ""),
+                    "host_composition_normalized": query_record.get("host_composition_normalized", ""),
+                    "guest_label_raw": query_record.get("guest_label_raw", ""),
+                    "guest_name_normalized": query_record.get("guest_name_normalized", ""),
+                    "guest_formula": query_record.get("guest_formula", ""),
+                    "guest_smiles": query_record.get("guest_smiles", ""),
+                    "guest_identifier_provided_by_user": query_record.get("guest_identifier_provided_by_user", False),
+                    "route_hint": query_record.get("route_label_raw", ""),
+                    "descriptor_vector_ready": query_record.get("descriptor_vector_ready", False),
+                },
+                "recommendation_status": "chemistry_gate_blocked",
+                "chemistry_gate_label": chemistry_gate.get("gate_label", ""),
+                "chemistry_gate_reasons": chemistry_gate.get("reasons", []),
+                "identifier_notice": identifier_notice,
+                "prediction_mode": "chemistry_gate",
+            },
+        )
     manifest = load_json(manifest_path)
     primary_index = load_json(primary_index_path)
     secondary_index = load_json(secondary_index_path)
@@ -1236,6 +1334,12 @@ def handle_message(
     if resolved_mode == "chat":
         router_info = route_chat_mode_with_llm(message)
         resolved_mode = router_info.get("mode", "stage3")
+        if resolved_mode == "stage4" and should_force_stage3_common_sense(message):
+            router_info["reason"] = (
+                f"{clean_text(router_info.get('reason', ''))} "
+                "Deterministic override: simple solvent/water-style LDH question is handled as chemistry explanation."
+            ).strip()
+            resolved_mode = "stage3"
     if resolved_mode == "help":
         return WorkflowResult(
             mode="help",

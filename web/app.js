@@ -66,8 +66,21 @@ function artifactLabel(key) {
     filtered_records_json: "Download screened candidate pool JSON",
     rejected_records_json: "Download rejected records JSON",
     query_plan: "Download retrieval plan",
+    report_markdown: "Download run report Markdown",
+    report_json: "Download run report JSON",
   };
   return labels[key] || key;
+}
+
+function artifactLink(pathValue, label) {
+  const item = document.createElement("li");
+  const link = document.createElement("a");
+  link.href = `/api/artifact?path=${encodeURIComponent(pathValue)}`;
+  link.target = "_blank";
+  link.rel = "noreferrer";
+  link.textContent = label;
+  item.appendChild(link);
+  return item;
 }
 
 function appendMessage(role, text, payload = null) {
@@ -90,9 +103,17 @@ function appendMessage(role, text, payload = null) {
     detailsNode.remove();
   } else {
     const artifacts = payload.artifacts || {};
+    const reports = payload.reports || {};
     const diagnostics = payload.diagnostics || {};
     const sourceReferences = diagnostics.source_references || [];
     const stage1Preview = diagnostics.selected_archive_preview || [];
+    const downloadableArtifacts = { ...artifacts };
+    if (reports.markdown) {
+      downloadableArtifacts.report_markdown = reports.markdown;
+    }
+    if (reports.json) {
+      downloadableArtifacts.report_json = reports.json;
+    }
 
     const prominentArtifactKeys =
       payload.mode === "stage1"
@@ -102,14 +123,14 @@ function appendMessage(role, text, payload = null) {
             "filtered_records_csv",
             "filtered_records_json",
             "query_plan",
+            "report_markdown",
+            "report_json",
           ]
         : [];
 
-    if (Object.keys(artifacts).length > 0) {
-      for (const [key, value] of Object.entries(artifacts)) {
-        const item = document.createElement("li");
-        item.innerHTML = `<a href="/api/artifact?path=${encodeURIComponent(value)}" target="_blank" rel="noreferrer">${escapeHtml(artifactLabel(key))}</a>`;
-        artifactList.appendChild(item);
+    if (Object.keys(downloadableArtifacts).length > 0) {
+      for (const [key, value] of Object.entries(downloadableArtifacts)) {
+        artifactList.appendChild(artifactLink(value, artifactLabel(key)));
       }
     }
 
@@ -117,12 +138,12 @@ function appendMessage(role, text, payload = null) {
       const quickBlock = document.createElement("div");
       quickBlock.className = "artifact-quick-block";
       for (const key of prominentArtifactKeys) {
-        if (!artifacts[key]) {
+        if (!downloadableArtifacts[key]) {
           continue;
         }
         const link = document.createElement("a");
         link.className = "artifact-quick-link";
-        link.href = `/api/artifact?path=${encodeURIComponent(artifacts[key])}`;
+        link.href = `/api/artifact?path=${encodeURIComponent(downloadableArtifacts[key])}`;
         link.target = "_blank";
         link.rel = "noreferrer";
         link.textContent = artifactLabel(key);
@@ -197,7 +218,7 @@ function appendMessage(role, text, payload = null) {
       detailsNode.insertBefore(previewBlock, detailsNode.querySelector(".details-block"));
     }
 
-    if (sourceReferences.length === 0 && Object.keys(artifacts).length === 0 && stage1Preview.length === 0) {
+    if (sourceReferences.length === 0 && Object.keys(downloadableArtifacts).length === 0 && stage1Preview.length === 0) {
       detailsNode.remove();
     }
   }

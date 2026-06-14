@@ -25,6 +25,13 @@ COUNTERION_PREFIXES = (
 )
 
 DIRECT_NAME_MAP = {
+    "h2o": "water",
+    "h20": "water",
+    "water": "water",
+    "ethnol": "ethanol",
+    "ethanol": "ethanol",
+    "ethyl alcohol": "ethanol",
+    "methanol": "methanol",
     "benzoate anions": "benzoate",
     "benzoate": "benzoate",
     "nitrate": "nitrate",

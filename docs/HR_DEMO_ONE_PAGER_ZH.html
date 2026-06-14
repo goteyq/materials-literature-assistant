@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Materials Literature Assistant | Demo Overview 中文版</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #eef1f4;
+        color: #171717;
+        font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      }
+      .page {
+        width: 210mm;
+        height: 297mm;
+        margin: 0 auto;
+        padding: 10mm 12mm;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        gap: 6mm;
+        box-shadow: 0 14px 42px rgba(20, 25, 30, 0.14);
+      }
+      h1, h2, h3, p { margin: 0; }
+      .top {
+        border-bottom: 2px solid #111;
+        padding-bottom: 6mm;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12mm;
+        align-items: end;
+      }
+      h1 {
+        font-size: 25px;
+        line-height: 1.08;
+        letter-spacing: 0;
+      }
+      .subtitle {
+        margin-top: 5px;
+        font-size: 11px;
+        line-height: 1.45;
+        color: #444;
+        max-width: 95ch;
+      }
+      .meta {
+        font-size: 9.4px;
+        line-height: 1.45;
+        color: #444;
+        text-align: right;
+        white-space: nowrap;
+      }
+      section {
+        border-bottom: 1.6px solid #111;
+        padding-bottom: 5mm;
+      }
+      section:last-of-type { border-bottom: 0; }
+      h2 {
+        font-size: 15px;
+        line-height: 1.25;
+        margin-bottom: 3.5mm;
+      }
+      .architecture {
+        display: grid;
+        grid-template-columns: 0.95fr 1.28fr 1.1fr;
+        gap: 5mm;
+      }
+      .col-title {
+        font-size: 9px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #555;
+        font-weight: 700;
+        margin-bottom: 2.5mm;
+      }
+      .box {
+        border: 1px solid #bbb;
+        padding: 3.2mm;
+        margin-bottom: 2.6mm;
+        background: #fff;
+      }
+      .box.tint { background: #f3f4f6; }
+      .box h3 {
+        font-size: 11.2px;
+        line-height: 1.22;
+        margin-bottom: 1.5mm;
+      }
+      .box p, .box li {
+        font-size: 9.3px;
+        line-height: 1.35;
+        color: #333;
+      }
+      ul {
+        margin: 1.5mm 0 0;
+        padding-left: 4mm;
+      }
+      .module-list {
+        display: grid;
+        gap: 2.4mm;
+      }
+      .module {
+        border: 1px solid #aaa;
+        padding: 2.7mm 3mm;
+        background: #f7f7f7;
+      }
+      .module h3 {
+        font-size: 10.8px;
+        line-height: 1.2;
+        margin-bottom: 1.2mm;
+      }
+      .module p {
+        font-size: 9.1px;
+        line-height: 1.32;
+        color: #333;
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 2.8mm;
+      }
+      .step {
+        border: 1px solid #aaa;
+        padding: 3mm;
+        min-height: 26mm;
+      }
+      .step strong {
+        display: inline-block;
+        font-size: 10.5px;
+        margin-bottom: 1.2mm;
+      }
+      .step p {
+        font-size: 9px;
+        line-height: 1.32;
+        color: #333;
+      }
+      .bottom {
+        display: grid;
+        grid-template-columns: 1fr 1fr 0.85fr;
+        gap: 5mm;
+      }
+      .plain-list li {
+        font-size: 9.4px;
+        line-height: 1.4;
+        margin: 1.2mm 0;
+      }
+      .stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.8mm;
+      }
+      .chip {
+        border: 1px solid #aaa;
+        padding: 1.4mm 2.2mm;
+        font-size: 9px;
+        line-height: 1;
+      }
+      .footer {
+        margin-top: auto;
+        border-top: 1px solid #bbb;
+        padding-top: 2.4mm;
+        display: flex;
+        justify-content: space-between;
+        color: #555;
+        font-size: 8.8px;
+      }
+      @page { size: A4 portrait; margin: 0; }
+      @media print {
+        body { background: #fff; }
+        .page { width: 210mm; height: 297mm; margin: 0; box-shadow: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="top">
+        <div>
+          <h1>Materials Literature Assistant</h1>
+          <p class="subtitle">
+            面向材料研发的本地 Demo：覆盖文献筛选、PDF 证据结构化、RAG 问答，以及 LDH 插层推荐。
+          </p>
+        </div>
+        <p class="meta">
+          Python / FastAPI / LLM-RAG<br />
+          FAISS / embeddings / PDF parsing<br />
+          chemistry-aware workflow
+        </p>
+      </header>
+
+      <section>
+        <h2>1. 架构拆解</h2>
+        <div class="architecture">
+          <div>
+            <div class="col-title">用户入口</div>
+            <div class="box">
+              <h3>FastAPI Web App</h3>
+              <p>单一聊天界面，支持文献检索、证据问答、推荐请求和结果下载。</p>
+            </div>
+            <div class="box">
+              <h3>CLI Entry</h3>
+              <p>用于本地测试、批处理执行和分阶段 workflow 检查的命令行入口。</p>
+            </div>
+          </div>
+
+          <div>
+            <div class="col-title">调度层与工作流模块</div>
+            <div class="module-list">
+              <div class="module">
+                <h3>Message Router</h3>
+                <p>识别用户意图，并分发到文献筛选、证据问答或化学推荐逻辑。</p>
+              </div>
+              <div class="module">
+                <h3>Stage 1: 文献筛选</h3>
+                <p>解析需求、规划检索式、调用 OpenAlex/Crossref、筛选、排序并归档候选文献。</p>
+              </div>
+              <div class="module">
+                <h3>Stage 2: 证据结构化</h3>
+                <p>匹配 PDF 与 paper ID，提取正文，保留实验/结果段落，切分证据并写入结构化记录。</p>
+              </div>
+              <div class="module">
+                <h3>Stage 3: LLM + RAG 问答</h3>
+                <p>结合 query parsing、lexical retrieval、embedding retrieval、FAISS 索引和证据增强回答。</p>
+              </div>
+              <div class="module">
+                <h3>Stage 4: 化学推荐</h3>
+                <p>归一化 host/guest 信息，结合分子 descriptor 和先例检索，输出可行性与路线建议。</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="col-title">模型、数据与输出</div>
+            <div class="box tint">
+              <h3>模型层</h3>
+              <ul>
+                <li>Ollama 兼容的本地/云端生成模型。</li>
+                <li>用于语义检索的 embedding 模型。</li>
+                <li>按任务类型控制 LLM 路由。</li>
+              </ul>
+            </div>
+            <div class="box tint">
+              <h3>工作数据</h3>
+              <ul>
+                <li>筛选后的论文归档。</li>
+                <li>本地 PDF 与解析后的证据 chunks。</li>
+                <li>embedding index 与 precedent records。</li>
+              </ul>
+            </div>
+            <div class="box tint">
+              <h3>结构化输出</h3>
+              <ul>
+                <li>可下载 JSON/CSV 文献筛选结果。</li>
+                <li>基于证据的回答和报告。</li>
+                <li>推荐结果与合成路线建议。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>2. 请求执行流程</h2>
+        <div class="flow">
+          <div class="step">
+            <strong>1. 用户请求</strong>
+            <p>自然语言指令从 Web UI 或 CLI 进入。</p>
+          </div>
+          <div class="step">
+            <strong>2. 意图路由</strong>
+            <p>Router 判断进入文献检索、RAG 问答或化学推荐。</p>
+          </div>
+          <div class="step">
+            <strong>3. 数据加载</strong>
+            <p>加载 records、PDF、chunks、embeddings 或 descriptor-ready data。</p>
+          </div>
+          <div class="step">
+            <strong>4. 检索/推理</strong>
+            <p>执行检索、排序、证据召回、LLM prompting 或先例评分。</p>
+          </div>
+          <div class="step">
+            <strong>5. 用户输出</strong>
+            <p>返回回答、归档预览、下载文件或推荐结果。</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>3. 实现范围</h2>
+        <div class="bottom">
+          <div>
+            <div class="col-title">Demo 证明的能力</div>
+            <ul class="plain-list">
+              <li>从用户请求到证据增强输出的端到端 LLM/RAG workflow。</li>
+              <li>材料专属数据处理：文献元数据、PDF、实验段落、descriptor。</li>
+              <li>面向研发人员的交互入口与模块化后端。</li>
+              <li>超出通用问答的 chemistry-aware 扩展。</li>
+            </ul>
+          </div>
+          <div>
+            <div class="col-title">技术栈</div>
+            <div class="stack">
+              <span class="chip">Python</span>
+              <span class="chip">FastAPI</span>
+              <span class="chip">Requests</span>
+              <span class="chip">FAISS</span>
+              <span class="chip">Embeddings</span>
+              <span class="chip">PyMuPDF</span>
+              <span class="chip">RapidFuzz</span>
+              <span class="chip">scikit-learn</span>
+              <span class="chip">RDKit-ready</span>
+              <span class="chip">JSON / CSV</span>
+              <span class="chip">Local web UI</span>
+            </div>
+          </div>
+          <div>
+            <div class="col-title">当前限制</div>
+            <ul class="plain-list">
+              <li>本地 Demo，并非生产部署版本。</li>
+              <li>预测质量受小样本先例数据限制。</li>
+              <li>PDF ingestion 依赖手动收集论文。</li>
+              <li>领域聚焦于 LDH 文献和插层流程。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Project demo overview for materials AI/RAG workflow</span>
+        <span>Materials Literature Assistant</span>
+      </footer>
+    </main>
+  </body>
+</html>

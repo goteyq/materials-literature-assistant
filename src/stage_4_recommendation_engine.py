@@ -217,7 +217,7 @@ def build_fallback_explanation(result: Dict[str, Any]) -> str:
     lines.append("")
     lines.append("Main uncertainty:")
     lines.append(
-        f"- The missing piece is a direct terephthalate-in-{host} precedent, so the current answer depends on transfer from related organic anions and related LDH hosts rather than exact proof."
+        f"- The missing piece is a direct literature precedent for {guest} in {host}, so the current answer depends on transfer from related guests and related LDH hosts rather than exact proof."
     )
 
     lines.append("")
@@ -307,7 +307,7 @@ def build_structured_explanation(result: Dict[str, Any]) -> str:
         case = direct_cases[0]
         md = case.get("metadata", {})
         lines.append(
-            f"- Direct support: {host} itself is present in the retrieved evidence, but with {md.get('guest_name_normalized', '')} rather than terephthalate. "
+            f"- Direct support: {host} itself is present in the retrieved evidence, but with {md.get('guest_name_normalized', '')} rather than {guest}. "
             f"So the host compatibility signal is direct, while the exact guest match is not."
         )
     else:
@@ -325,8 +325,8 @@ def build_structured_explanation(result: Dict[str, Any]) -> str:
     lines.append("")
     lines.append("Main uncertainty:")
     lines.append(
-        f"- The missing link is a direct literature case for terephthalate specifically in {host}. "
-        f"That means the prediction depends on transfer from similar organic anions and related LDH hosts, so the conclusion is useful for prioritization but not yet experimentally verified."
+        f"- The missing link is a direct literature case for {guest} specifically in {host}. "
+        f"That means the prediction depends on transfer from similar guests and related LDH hosts, so the conclusion is useful for prioritization but not yet experimentally verified."
     )
 
     lines.append("")
@@ -385,8 +385,19 @@ def build_structured_explanation(result: Dict[str, Any]) -> str:
 
     lines.append("")
     lines.append("Suggested validation:")
+    validation_methods = ["XRD basal-spacing change"]
+    query_guest = result.get("query", {}) or {}
+    guest_name_lower = _clean(query_guest.get("guest_name_normalized", "")).lower()
+    if any(token in guest_name_lower for token in ("carboxylate", "acid", "benzoate", "terephthalate", "acetate")):
+        validation_methods.append("FTIR shifts from carboxylate/carboxylic bands")
+    elif any(token in guest_name_lower for token in ("sulfonate", "sulfate")):
+        validation_methods.append("FTIR shifts from sulfonate/sulfate bands")
+    elif any(token in guest_name_lower for token in ("phosphate", "phosphonate")):
+        validation_methods.append("FTIR shifts from phosphate/phosphonate bands")
+    else:
+        validation_methods.append("guest-specific FTIR or spectroscopy changes")
     lines.append(
-        "- For a first-pass experiment, confirm intercalation with XRD basal-spacing change and FTIR band shifts from the guest carboxylate groups. "
+        f"- For a first-pass experiment, confirm intercalation with {' plus '.join(validation_methods)}. "
         "If those are promising, add loading analysis and morphology checks to separate true intercalation from surface adsorption."
     )
 
